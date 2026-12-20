@@ -1,5 +1,5 @@
 {
-    "server_url": "http://xx.xxx.xxx.x",
-    "username": "admin",
-    "password": "xxxx"
+  "server_url": "http://192.168.1.X:4533",
+  "username": "tu_usuario",
+  "password": "tu_contraseña"
 }
