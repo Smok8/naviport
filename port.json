@@ -1,0 +1,28 @@
+{
+  "attr": {
+    "arch": [
+      "aarch64"
+    ],
+    "desc": "Navidrome/Subsonic music client for PortMaster by Smok. Browse albums, artists and playlists, search, star favorites and stream with mpv; cover art cached in RAM only. Python + pygame, gamepad via gptokeyb. Needs Wi-Fi, your own Navidrome/Subsonic server and python3/pygame/mpv in the firmware. Edit naviport/config.json with your server (kept at mode 600; http works on LAN but https is recommended).",
+    "genres": [
+      "music",
+      "apps"
+    ],
+    "image": {},
+    "inst": "Edit naviport/config.json first (server_url, username, password); a credential-free template ships in the package and is created at mode 600 if missing. Then drop the zip in the PortMaster autoinstall folder and launch PortMaster. D-pad navigate, confirm/back/shuffle/pause/volume as mapped in naviport/naviport.gptk, Select+Start exit. Check naviport/log.txt if it does not start.",
+    "porter": [
+      "Smok"
+    ],
+    "reqs": [],
+    "rtr": true,
+    "runtime": null,
+    "title": "NaviPort"
+  },
+  "items": [
+    "NaviPort.sh",
+    "naviport"
+  ],
+  "items_opt": [],
+  "name": "naviport.zip",
+  "version": 4
+}
