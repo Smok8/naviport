@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./NaviPort.sh</path>
+    <name>NaviPort</name>
+    <desc>Cliente Navidrome/Subsonic para PortMaster (Smok): álbumes, artistas, playlists, búsqueda y favoritos, streaming con mpv y carátulas solo en RAM. Python + pygame, mando vía gptokeyb. Edita naviport/config.json con tu servidor antes de arrancar.</desc>
+    <developer>Smok</developer>
+    <publisher>Smok</publisher>
+    <genre>Music Apps</genre>
+    <image>./naviport/cover.png</image>
+  </game>
+</gameList>
