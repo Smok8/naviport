@@ -1,84 +1,98 @@
-# NaviPort v0.3.0 Beta (PortMaster Edition)
+# 🧭 NaviPort v0.5.0 (PortMaster)
 
-![Captura de pantalla icon](naviport/icon.png)
+> ⚠️ **Experimental v0.5.0:** versión mejorada aún **sin probar en hardware** (RG40XX H/Knulli). Probada en taller/Oracle; si la pruebas, deja el log. Instalación: zip de la release en `ports/autoinstall`, abrir PortMaster.
 
-NaviPort es un cliente nativo, ultraligero y de alto rendimiento hecho específicamente para la plataforma PortMaster. Está diseñado para reproducir música en streaming desde servidores Navidrome/Subsonic directamente en consolas portátiles ARM Linux bajo entornos de emulación (Knulli, Rocknix, ArkOS (?) etc.).
+![Portada](screenshots/cover.png)
 
-## Novedades en la v0.3.0 (Estabilidad y Controles Universales)
+![Captura](screenshots/screenshot.png)
 
-* Soporte Universal de Mandos (gptokeyb): Se ha abandonado la lectura directa del hardware en favor de la herramienta nativa gptokeyb. Mediante el archivo de configuración naviport.gptk, los controles son ahora 100% compatibles con cualquier hardware soportado por PortMaster (Anbernic, Powkiddy, Trimui, etc.).
-* Prevención de Cuelgues (Deadlocks) en KMSDRM: Se ha introducido un blindaje a nivel de variables de entorno de SDL2 (SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS="0") que evita bloqueos gráficos cuando el sistema operativo intenta tomar el control de la pantalla para mostrar atajos físicos (ej. subir brillo o volumen).
-* Cierre Seguro del Sistema: Se ha anulado el cierre gráfico por software que causaba bloqueos de vídeo. Ahora la salida se delega al frontend nativo (SIGKILL) usando la combinación de emergencia estándar, limpiando procesos de audio en segundo plano.
-* Arreglado el cambio de brillo: que hacia que chraseará la aplicación
+Cliente [Navidrome](https://www.navidrome.org/)/Subsonic para consolas
+Linux con PortMaster, de **Smok**. Álbumes, artistas, playlists, búsqueda,
+favoritos (star/unstar) y streaming con mpv; las carátulas viven solo en
+RAM (diseño zero-write).
 
-## Características Técnicas
+> Copia mejorada de la v0.5.0, **experimental, sin probar aún en hardware**. El cómo está en
+> [COMO-SE-HIZO.md](COMO-SE-HIZO.md) y las pruebas en
+> [PRUEBAS.md](PRUEBAS.md). La API Subsonic no ha cambiado.
 
-* Motor Asíncrono (Daemon Threads): Las llamadas HTTP y la descarga de carátulas se ejecutan en hilos secundarios. Esto elimina los cuellos de botella de red y garantiza una interfaz (Pygame) fluida y sin congelaciones.
-* Memoria de Navegación (State Stack): Pila de historial integrada. Al retroceder entre menús, el sistema recuerda instantáneamente tu posición, la lista cargada y el nivel exacto de scroll.
-* Telemetría en Tiempo Real: Lector asíncrono que muestra el porcentaje de batería real del dispositivo (mediante lectura directa en sysfs o llamadas de sistema) y un reloj actualizados.
-* Marquee Engine 2.0: Renderizado de texto animado cíclico. Tanto los títulos en las listas como el HUD inferior desplazan horizontalmente los nombres largos para asegurar la legibilidad total.
-* Arquitectura Híbrida e IPC Sockets: Renderiza la interfaz directamente al Framebuffer y delega el flujo de streaming de audio a mpv nativo de Linux. El control de reproducción (Play/Pausa) y la lectura del progreso se realizan mediante comunicación bidireccional por sockets UNIX (/tmp/naviport_mpv_socket), logrando precisión milimétrica. Control de audio preciso mediante comunicación bidireccional por sockets UNIX (/tmp/naviport_mpv_socket) con el proceso nativo mpv.
-* Diseño Zero-Write: El software no realiza escrituras persistentes en la tarjeta SD durante la ejecución (las carátulas se cachean directamente en la RAM). Ideal para prolongar la vida útil del almacenamiento en consolas portátiles.
+![Portada](naviport/cover.png)
 
-## Estructura de Navegación y Controles
+## ✨ Mejoras de esta copia
 
-### Menú Principal
-* Álbumes: Filtrado rápido por selección Aleatoria, Recientes o Alfabético.
-* Artistas: Índice alfabético completo.
-* Playlists: Acceso a tus listas de reproducción personales.
+- **Título de ventana corregido**: decía v0.3.0, ahora v0.5.0 (y el
+  User-Agent HTTP también).
+- **`config.json` con permisos 600** al leerlo y al crearlo: lleva tu
+  contraseña y ya no queda legible para todo el mundo (en FAT/exFAT puede
+  no aplicar; no bloquea el arranque).
+- **Plantilla sin credenciales**: el paquete trae `config.json` de
+  plantilla y `config.example.json`; si falta `config.json`, la app lo
+  crea con la plantilla (600) y muestra la pantalla de ayuda en vez de
+  intentar conectar con datos de mentira.
+- **Aviso si `server_url` es http**: se ve en pantalla y en el log, sin
+  bloquear — en tu LAN puede ser la única opción —, pero el token de
+  acceso viaja en claro; para entrar desde fuera usa https.
+- **Carátulas con tope de 1 MB**: una imagen desbocada se descarta en vez
+  de llenar la RAM de la consola.
+- **Envoltorio PortMaster estándar**: `port.json` (autoinstall), portada y
+  screenshot 640×480, `gameinfo.xml` y lanzador defensivo con log.
+- **Núcleo común `smokcore.py`**, compartido con RadioPort.
 
-### Navegación General
-* Cruceta Arriba / Abajo: Moverse de 1 en 1 por los menús o listas. Mantenlo pulsado para activar el scroll acelerado.
-* Cruceta Izquierda / Derecha:
-    * En menús principales: Salto de página rápido (bloques de 10).
-    * En lista de canciones: Salto a la pista anterior o siguiente, interrumpiendo el flujo sonoro actual.
+## ⚙️ Configuración
 
-### Acciones de Botones (Editables desde naviport.gptk)
-* Botón Aceptar: Entrar a la sección / Cargar contenido / Reproducir selección.
-* Botón Volver: Volver atrás a la pantalla anterior.
-* Botón Select: Activar / Desactivar Modo Aleatorio (Shuffle).
-* Botón Start (o Botón Asignado a Pausa): Pausar / Reanudar música.
-* Select + Start: Salir de NaviPort (Cierre forzoso seguro, mata el proceso limpiamente sin congelar el buffer de vídeo).
-
-### Control de Volumen y Sistema
-* Botones L1 / R1: Bajar o subir el volumen del sistema un 5%.
-* Atajos del Sistema Operativo: Usar los atajos nativos (ej. Función + Volumen / Brillo) ya es 100% seguro y no colapsará la aplicación.
-
-## Estructura de Archivos
-
-```bash
-roms/
-└── ports/
-    ├── NaviPort.sh                # Script iniciador
-    └── naviport/
-        ├── main.py                # Núcleo del programa
-        ├── config.json            # Credenciales del servidor
-        └── README.md              # Este manual
-
-```
-## Configuración Inicial
-
-Edita el archivo naviport/config.json con los datos de tu servidor:
+Edita `naviport/config.json` con tu servidor:
 
 ```json
 {
-    "server_url": "http://192.168.1.X:4533",
-    "username": "tu_usuario",
-    "password": "tu_contraseña"
+  "server_url": "http://192.168.1.X:4533",
+  "username": "tu_usuario",
+  "password": "tu_contraseña"
 }
+```
+
+La autenticación Subsonic va por token+salt MD5 (la contraseña no viaja),
+pero con http el token sí va en claro y es reutilizable: https recomendado
+fuera de tu red local.
+
+## 🕹️ Controles
+
+Mapeo en `naviport/naviport.gptk` (gptokeyb → teclas → app), tal cual la
+v0.5.0 y pendiente de confirmar rótulos físicos en consola:
+
+| Acción en la app | Tecla | Entrada gptk |
+|---|---|---|
+| Moverse / salto de página o pista | Cruceta | `up/down/left/right` |
+| Confirmar / reproducir | Enter | `b` |
+| Volver | Backspace | `a` |
+| Aleatorio (shuffle) | `y` | `x` |
+| Pausa | Space | `y` |
+| Favorita [F] en lista de pistas | Tab | *(sin mapear en el .gptk actual)* |
+| Volumen − / + | PageDown / PageUp | `l1` / `r1` |
+| Salir | — | Select+Start (gptokeyb) |
+
+⚠️ No añadas `select` al `.gptk`: gptokeyb lo reserva para Select+Start y
+mapearlo congela la app (aviso del README original). Queda pendiente
+decidir qué botón físico lleva Tab (favorita) y alinear los hints.
+
+## 📦 Instalación
+
+Requiere Wi-Fi, tu servidor Navidrome/Subsonic y que el firmware traiga
+`python3`, `pygame` y `mpv`. Con el zip de la release: déjalo en la
+carpeta de autoinstall de PortMaster y abre PortMaster. Si no arranca,
+mira `naviport/log.txt`.
 
 ```
-*Nota: Para evitar que la pantalla se atenúe durante la escucha, asegúrate de configurar el "Tiempo de salvapantallas" en 0 (o "Nunca") desde las opciones de configuración de tu sistema operativo.*
+ports/
+├── NaviPort.sh
+└── naviport/
+    ├── main.py  smokcore.py  naviport.gptk
+    ├── config.json          # tu servidor (permisos 600)
+    ├── config.example.json  # plantilla sin credenciales
+    ├── icon.png  cover.png  screenshot.png
+    └── log.txt
+```
 
----
-![Captura de pantalla Menu](naviport/knulli-screenshot_Menu.png)
+## 🔧 Ajustes
 
-![Captura de pantalla Album](naviport/knulli-screenshot_album.png)
-
-![Captura de pantalla playlist](naviport/knulli-screenshot_playlist.png)
-
-
-
-
-> [!NOTE]
-> Desarrollado con ❤️ y potenciado con Inteligencia Artificial.
+- Tope de carátula: `MAX_COVER_BYTES` en `main.py` (1 MB por defecto).
+- Caché de carátulas en RAM: `MAX_CACHE_SIZE` en `main.py` (20).
+- Tope de respuesta JSON del servidor: 8 MB en `_request` (`main.py`).
